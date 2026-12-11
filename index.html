@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>怪盗立体书 · PERSONA 5 POP-UP</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23141210'/%3E%3Cpath d='M2 4l10 3 10-3v16l-10-3-10 3z' fill='%23c8102e'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --cream:#fbf3d0;
+    --cream-dim:#fbf3d0b3;
+    --ink:#141210;
+    --gold:#e0b03c;
+    --red:#c8102e;
+    --panel:rgba(22,22,20,.72);
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Songti SC","SimSun",serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0;overflow:hidden;background:#101917;}
+  body{
+    font-family:var(--serif);color:var(--cream);
+    -webkit-font-smoothing:antialiased;user-select:none;touch-action:none;
+  }
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab}
+  #c.dragging{cursor:grabbing}
+  .vignette{
+    position:fixed;inset:0;pointer-events:none;z-index:2;
+    background:
+      radial-gradient(115% 90% at 50% 42%,rgba(0,0,0,0) 42%,rgba(4,10,9,.52) 100%),
+      linear-gradient(200deg,rgba(255,206,140,.10),rgba(0,0,0,0) 34%);
+    mix-blend-mode:multiply;
+  }
+  .vignette::after{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(70% 55% at 26% 12%,rgba(255,214,150,.13),transparent 62%);
+    mix-blend-mode:screen;
+  }
+  .ui{position:fixed;inset:0;z-index:4;pointer-events:none}
+  .ui button,.ui .pin,.ui .card.open,.ui .mapview.open{pointer-events:auto}
+  .card{pointer-events:none}
+
+  /* ---------- top bar ---------- */
+  .top{position:absolute;top:22px;left:26px;right:26px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+  .brand{display:flex;gap:12px;align-items:center}
+  .bookicon{width:30px;height:30px;flex:0 0 auto;opacity:.95}
+  .btitle{font-size:19px;font-weight:900;letter-spacing:.06em;line-height:1.1}
+  .bkicker{margin-top:4px;font-size:9px;letter-spacing:.34em;opacity:.55;font-weight:700}
+  .pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .pill{
+    font-family:var(--serif);font-size:12px;font-weight:700;letter-spacing:.1em;
+    color:var(--cream);background:var(--panel);border:1px solid rgba(251,243,208,.16);
+    border-radius:999px;padding:9px 15px;cursor:pointer;backdrop-filter:blur(9px);
+    transition:background .2s,border-color .2s,transform .12s;
+  }
+  .pill:hover{background:rgba(46,44,38,.86);border-color:rgba(251,243,208,.34)}
+  .pill:active{transform:translateY(1px)}
+  .pill .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#7a7460;margin-left:7px;vertical-align:1px}
+  .pill.on .dot{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+
+  /* ---------- chapter block ---------- */
+  .chapter{position:absolute;left:30px;top:104px;max-width:34vw}
+  .cnum{font-size:10px;letter-spacing:.4em;opacity:.62;font-weight:700}
+  .ctitle{
+    font-size:clamp(34px,4.4vw,64px);line-height:.98;margin:12px 0 8px;
+    font-weight:900;letter-spacing:-.01em;
+    text-shadow:0 3px 26px rgba(0,0,0,.55);
+  }
+  .cregion{font-style:italic;font-size:15px;opacity:.78;letter-spacing:.03em}
+  .chint{
+    margin-top:14px;font-size:12.5px;letter-spacing:.1em;color:var(--gold);
+    opacity:.92;display:flex;align-items:center;gap:8px;
+  }
+  .chint::before{content:"";width:22px;height:1px;background:var(--gold);opacity:.7}
+
+  /* ---------- journey ---------- */
+  .journey{position:absolute;left:30px;bottom:26px;max-width:min(40vw,430px)}
+  .jlabel{font-size:9.5px;letter-spacing:.4em;opacity:.55;font-weight:700}
+  .jline{font-size:15.5px;line-height:1.55;margin:9px 0 14px;opacity:.92;font-style:italic}
+  .jread{
+    font-family:var(--serif);font-size:12px;font-weight:800;letter-spacing:.14em;
+    color:#20180c;background:var(--gold);border:none;border-radius:3px;
+    padding:11px 20px;cursor:pointer;transition:transform .12s,filter .2s;
+    box-shadow:0 6px 18px rgba(0,0,0,.35);
+  }
+  .jread:hover{filter:brightness(1.08)}
+  .jread:active{transform:translateY(1px)}
+
+  /* ---------- pager ---------- */
+  .pager{
+    position:absolute;right:26px;bottom:26px;width:236px;
+    background:var(--panel);border:1px solid rgba(251,243,208,.14);border-radius:10px;
+    padding:14px 16px 12px;backdrop-filter:blur(10px);
+  }
+  .phint{font-size:9px;letter-spacing:.28em;opacity:.55;font-weight:700;text-align:center}
+  .prow{display:flex;align-items:center;justify-content:space-between;margin-top:11px}
+  .parrow{
+    width:30px;height:30px;border-radius:50%;border:1px solid rgba(251,243,208,.2);
+    background:transparent;color:var(--cream);cursor:pointer;font-size:14px;line-height:1;
+    display:grid;place-items:center;transition:background .2s;
+  }
+  .parrow:hover{background:rgba(251,243,208,.1)}
+  .pcount{font-size:12px;letter-spacing:.22em;font-weight:700;opacity:.9}
+  .dots{display:flex;justify-content:center;gap:11px;margin-top:14px;padding:3px 0}
+  .dotp{width:8px;height:8px;border-radius:50%;background:rgba(251,243,208,.22);border:none;cursor:pointer;
+    padding:0;transition:transform .18s,background .18s}
+  .dotp.active{background:var(--gold);transform:scale(1.45)}
+
+  /* ---------- read card ---------- */
+  .card{
+    position:absolute;left:30px;top:50%;transform:translate(-118%,-50%);
+    width:min(390px,84vw);background:#f6ead0;color:#241b12;
+    border-radius:4px;padding:30px 28px 26px;
+    box-shadow:0 30px 70px rgba(0,0,0,.55);
+    transition:transform .55s cubic-bezier(.22,1,.36,1),opacity .4s;
+    opacity:0;z-index:6;
+  }
+  .card.open{transform:translate(-2%,-50%);opacity:1}
+  body.reading .chapter,body.reading .journey{opacity:0;pointer-events:none;transition:opacity .35s}
+  .card::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--red);
+    border-radius:4px 0 0 4px;
+  }
+  .card h2{font-size:26px;margin:0 0 4px;font-weight:900;letter-spacing:-.01em}
+  .card .cnum2{font-size:9px;letter-spacing:.34em;color:#8a6a4a;font-weight:700;margin-bottom:14px}
+  .card p{font-size:14.5px;line-height:1.72;margin:0 0 18px;color:#3a2b1e}
+  .note{
+    background:#efe0c0;border-left:2px solid var(--gold);padding:12px 14px;
+    font-size:12px;line-height:1.7;color:#4a3826;font-style:italic;margin-bottom:20px;
+  }
+  .note b{display:block;font-style:normal;font-size:9px;letter-spacing:.28em;color:#8a6a4a;margin-bottom:6px}
+  .cbtn{
+    font-family:var(--serif);font-weight:800;font-size:12px;letter-spacing:.12em;
+    background:var(--gold);color:#20180c;border:none;border-radius:3px;padding:12px 22px;cursor:pointer;
+  }
+  .cclose{
+    position:absolute;right:12px;top:10px;background:none;border:none;font-size:20px;
+    color:#8a6a4a;cursor:pointer;line-height:1;padding:6px;
+  }
+
+  /* ---------- map ---------- */
+  .mapview{
+    position:absolute;inset:0;z-index:8;background:rgba(10,20,18,.86);
+    backdrop-filter:blur(7px);display:grid;place-items:center;
+    opacity:0;pointer-events:none;transition:opacity .4s;
+  }
+  .mapview,.mapview *{pointer-events:none}
+  .ui .mapview,.ui .mapview *{pointer-events:none !important}
+  .mapview.open,.mapview.open *{opacity:1;pointer-events:auto}
+  .ui .mapview.open,.ui .mapview.open *{pointer-events:auto !important}
+  .mapview.open{opacity:1}
+  .mapwrap{position:relative;width:min(880px,92vw);aspect-ratio:1.35/1}
+  .mapwrap svg{width:100%;height:100%;display:block}
+  .pin{
+    cursor:pointer;transition:transform .2s;transform-origin:center;
+  }
+  .pin:hover{transform:scale(1.12)}
+  .mapleg{position:absolute;left:0;top:-46px;font-size:11px;letter-spacing:.3em;opacity:.6;font-weight:700}
+  .mapclose{position:absolute;right:0;top:-46px;font-size:12px;letter-spacing:.2em;
+    background:none;border:none;color:var(--cream);cursor:pointer;font-family:var(--serif);font-weight:700}
+  .maptitle{
+    position:absolute;left:50%;bottom:-42px;transform:translateX(-50%);
+    font-size:10px;letter-spacing:.34em;opacity:.45;font-weight:700;white-space:nowrap;
+  }
+
+  .load{
+    position:fixed;inset:0;z-index:20;background:#101917;display:grid;place-items:center;
+    transition:opacity .8s;
+  }
+  .load.done{opacity:0;pointer-events:none}
+  .loadinner{text-align:center}
+  .loadinner .lt{font-size:11px;letter-spacing:.44em;opacity:.5;font-weight:700}
+  .loadinner .lb{font-size:30px;font-weight:900;margin-top:10px;letter-spacing:.02em}
+
+  /* ---------- hotspot pins ---------- */
+  .hotspots{position:absolute;inset:0;pointer-events:none;z-index:3}
+  .hotspot{
+    position:absolute;left:0;top:0;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;
+    border:1.5px solid rgba(240,196,85,.95);
+    box-shadow:0 0 18px rgba(240,196,85,.42),inset 0 0 16px rgba(240,196,85,.2),0 2px 10px rgba(0,0,0,.45);
+    will-change:transform;transition:border-color .25s,box-shadow .25s;
+  }
+  .hotspot::before{
+    content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;
+    border-radius:50%;background:#fbf3d0;box-shadow:0 0 9px rgba(255,244,214,.95);
+  }
+  .hotspot i{position:absolute;inset:-3px;border-radius:50%;border:1px solid rgba(224,176,60,.55);
+    animation:hintPulse 2.6s ease-out infinite}
+  .hotspot.drag i{border-style:dashed;border-color:rgba(224,176,60,.7)}
+  .hotspot.drag::after{content:"↻";position:absolute;left:50%;top:50%;transform:translate(-50%,-58%);
+    font-size:13px;color:#fbf3d0;opacity:.75}
+  .hotspot.flash{border-color:#fff8e2;box-shadow:0 0 30px rgba(251,243,208,.8),inset 0 0 20px rgba(251,243,208,.35)}
+  @keyframes hintPulse{0%{transform:scale(.82);opacity:.9}70%{transform:scale(1.55);opacity:0}100%{opacity:0}}
+
+  .guide{
+    position:absolute;left:50%;bottom:34px;transform:translateX(-50%);
+    display:flex;align-items:center;gap:12px;white-space:nowrap;
+    background:rgba(18,16,14,.86);border:1px solid rgba(224,176,60,.45);border-radius:999px;
+    padding:12px 22px;font-size:13.5px;letter-spacing:.04em;color:#f6ecd2;
+    box-shadow:0 16px 40px rgba(0,0,0,.5);backdrop-filter:blur(9px);
+    transition:opacity .7s ease,transform .7s ease;z-index:7;
+  }
+  .guide b{color:var(--gold);font-weight:900}
+  .guide i{font-style:normal;opacity:.4}
+  .guide.hide{opacity:0;transform:translateX(-50%) translateY(10px)}
+
+  @media (max-width:860px){
+    .top{top:12px;left:12px;right:12px;gap:6px;flex-direction:column;align-items:stretch}
+    .btitle{font-size:13.5px;letter-spacing:.02em}
+    .bkicker{font-size:7.5px;letter-spacing:.22em}
+    .bookicon{width:24px;height:24px}
+    .pills{gap:5px;justify-content:flex-end}
+    .pills .pill{padding:7px 9px;font-size:10px;letter-spacing:.04em}
+    .chapter{left:14px;top:84px;max-width:78vw}
+    .cnum{font-size:8px;letter-spacing:.28em}
+    .ctitle{font-size:30px;margin:8px 0 6px}
+    .cregion{font-size:12px}
+    .chint{font-size:10.5px;margin-top:8px}
+    .journey{left:14px;bottom:12px;max-width:47vw}
+    .jlabel{font-size:8px;letter-spacing:.26em}
+    .jline{font-size:12px;margin:6px 0 8px;display:none}
+    .jread{font-size:10px;padding:9px 13px;letter-spacing:.08em}
+    .pager{right:12px;bottom:12px;width:150px;padding:9px 10px 8px}
+    .phint{font-size:7px;letter-spacing:.12em}
+    .prow{margin-top:7px}
+    .parrow{width:26px;height:26px;font-size:12px}
+    .pcount{font-size:10px}
+    .dots{gap:8px;margin-top:9px}
+    .dotp{width:6px;height:6px}
+    .card{left:12px;width:min(330px,92vw);padding:20px 18px;max-height:76vh;overflow:auto}
+    .card h2{font-size:21px}
+    .card p{font-size:13px}
+    .vignette{background:radial-gradient(120% 70% at 50% 44%,rgba(0,0,0,0) 52%,rgba(4,10,9,.34) 100%)}
+    .mapwrap{width:94vw}
+    .mapleg{top:-34px;font-size:9px}
+    .hotspot{width:44px;height:44px;margin:-22px 0 0 -22px}
+    .guide{bottom:104px;font-size:11px;padding:9px 14px;gap:8px;max-width:92vw;white-space:normal;text-align:center;line-height:1.5}
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="vignette"></div>
+
+<div class="ui">
+  <div class="top">
+    <div class="brand">
+      <svg class="bookicon" viewBox="0 0 24 24" fill="none" stroke="#fbf3d0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 5.5c2.6-1.2 5.2-1.2 7.8 0v13c-2.6-1.2-5.2-1.2-7.8 0z"/>
+        <path d="M21 5.5c-2.6-1.2-5.2-1.2-7.8 0v13c2.6-1.2 5.2-1.2 7.8 0z"/>
+        <path d="M10.8 5v13.5M13.2 5v13.5" opacity=".35"/>
+      </svg>
+      <div>
+        <div class="btitle">怪盗立体书</div>
+        <div class="bkicker">PERSONA 5 · A POP-UP STORY</div>
+      </div>
+    </div>
+    <div class="pills">
+      <button class="pill" id="btnReset">重置视角</button>
+      <button class="pill" id="btnSfx"><span id="sfxLabel">音效</span><i class="dot"></i></button>
+      <button class="pill" id="btnBgm"><span id="bgmLabel">音乐</span><i class="dot"></i></button>
+      <button class="pill" id="btnMap">地图</button>
+    </div>
+  </div>
+
+  <div class="chapter">
+    <div class="cnum" id="chNum">CHAPTER 01 / 05</div>
+    <h1 class="ctitle" id="chTitle">秀尽学园·校门</h1>
+    <div class="cregion" id="chRegion">涩谷 · 秀尽学园</div>
+    <div class="chint" id="chHint">敲响铜铃，校门会打开</div>
+  </div>
+
+  <div class="journey">
+    <div class="jlabel">怪 盗 的 旅 程</div>
+    <div class="jline" id="jLine">—</div>
+    <button class="jread" id="btnRead">翻开这一页</button>
+  </div>
+
+  <div class="hotspots" id="hotspots"></div>
+
+  <div class="guide" id="guide">
+    <span>点画面里的<b>金色圆环</b>触发机关</span><i>·</i><span>按住书页左右<b>拖动</b>翻页</span>
+  </div>
+
+  <div class="pager">
+    <div class="phint">拖动书页翻页</div>
+    <div class="prow">
+      <button class="parrow" id="btnPrev">‹</button>
+      <span class="pcount" id="pCount">01 / 05</span>
+      <button class="parrow" id="btnNext">›</button>
+    </div>
+    <div class="dots" id="dots"></div>
+  </div>
+
+  <div class="card" id="card">
+    <button class="cclose" id="cardClose">×</button>
+    <div class="cnum2" id="cardNum">PLATE 01</div>
+    <h2 id="cardTitle">秀尽学园·校门</h2>
+    <p id="cardStory"></p>
+    <div class="note"><b>怪 盗 笔 记</b><span id="cardNote"></span></div>
+    <button class="cbtn" id="cardBtn">敲响铜铃</button>
+  </div>
+
+  <div class="mapview" id="mapview">
+    <div class="mapwrap">
+      <div class="mapleg">THE PAPER ISLAND · 五处地标</div>
+      <button class="mapclose" id="mapClose">关闭 ×</button>
+      <svg id="mapSvg" viewBox="0 0 760 563"></svg>
+      <div class="maptitle">拖动书页 · 或点亮一枚图钉</div>
+    </div>
+  </div>
+</div>
+
+<div class="load" id="load"><div class="loadinner"><div class="lt">A POP-UP STORY</div><div class="lb">怪盗立体书</div></div></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/art.js"></script>
+<script src="js/puppet.js"></script>
+<script src="js/chapters.js"></script>
+<script src="js/sfx.js"></script>
+<script src="js/world.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

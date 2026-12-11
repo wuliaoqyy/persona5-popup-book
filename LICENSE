@@ -1,0 +1,38 @@
+MIT License
+
+Copyright (c) 2026 Persona 5 Pop-Up Book contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+Note on third-party rights / 关于第三方权利
+
+The MIT license above covers the source code of this project only.
+
+Characters, names, settings and visual identity related to "Persona 5"
+belong to ATLUS / SEGA. This repository is a non-commercial fan work made for
+study and experimentation, and is not affiliated with or endorsed by the
+rights holders. No original game assets (art, audio, fonts or models) are
+included: every image and every sound in this repository is generated at
+runtime by code in this repository.
+
+「女神异闻录 5」相关的角色、名称与世界观版权归 ATLUS / SEGA 所有。本项目为
+非商业同人练习，与版权方无关；仓库内不包含任何游戏原始素材，所有图像与音频
+均由代码即时生成。
