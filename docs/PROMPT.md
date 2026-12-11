@@ -65,11 +65,11 @@ Interface in a heavy serif (Iowan Old Style or Georgia 800-900, cream #fbf3d0). 
 | --- | --- |
 | The Paper Island / A POP-UP STORY | 怪盗立体书 / PERSONA 5 · A POP-UP STORY |
 | Pip（橘狐 + 红围巾 + 绿挎包） | Joker（黑发、黑风衣、面具）+ 各章同伴 |
-| The Bell Gate（猫头鹰） | 秀尽学园·校门（Joker + 摩娜） |
-| The Rope Bridge（青蛙） | 天桥·河（Joker + 杏） |
-| The Book House（老鼠） | 美术馆·书之屋（Joker + 真） |
-| The Windmill（刺猬） | 时钟塔·齿轮（Joker + 双叶） |
-| The Lighthouse（企鹅水手） | 东京塔·夜（Joker + 春） |
+| The Bell Gate（猫头鹰） | 秀尽学园·校门（Joker + Crow + Morgana） |
+| The Rope Bridge（青蛙） | 天桥·河（Joker + Skull） |
+| The Book House（老鼠） | 美术馆·书之屋（Joker + Fox） |
+| The Windmill（刺猬） | 时钟塔·齿轮（Joker + Queen） |
+| The Lighthouse（企鹅水手） | 东京塔·夜（Joker + Panther） |
 | PIP'S JOURNEY | 怪盗的旅程 |
 
 > 这一步的经验：**不要重新描述一遍整个需求**。保留原 spec 当"宪法"，只写"哪些字段被替换"，模型才不会把已经定好的构图、Cinema 参数、章节结构又改一遍。
